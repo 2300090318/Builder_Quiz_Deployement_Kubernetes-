@@ -1,0 +1,24 @@
+# Step 1: Build stage
+FROM node:18 AS build-stage
+WORKDIR /app
+
+# Copy .env file from your local machine first
+COPY ./frontend/.env /app/frontend/.env
+
+# Install git and clone your repo
+RUN apt-get update && apt-get install -y git
+RUN git clone https://github.com/srithars/QuizBuilder.git .
+
+# Navigate to frontend folder
+WORKDIR /app/frontend
+
+# Install dependencies and build
+RUN npm install
+RUN npm run build
+
+# Step 2: Serve with Nginx
+FROM nginx:alpine
+COPY --from=build-stage /app/frontend/dist /usr/share/nginx/html
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
